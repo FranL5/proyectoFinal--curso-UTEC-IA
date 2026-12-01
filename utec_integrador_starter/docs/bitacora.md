@@ -5,7 +5,7 @@
 | Integrante | Responsabilidad inicial | Revisa el trabajo de |
 |---|---|---|
 | Juliana | Entorno, workflow de n8n y prompt (tareas 1 y 3) | Integrante 2 (procesador Python) |
-| (Integrante 2) | Procesador Python: lectura, validación, estado y errores (tarea 2) | Integrante 3 (pruebas) |
+| (Luis) | Procesador Python: lectura, validación, estado y errores (tarea 2) | Integrante 3 (pruebas) |
 | (Integrante 3) | Integración y pruebas (tareas 4 y 5) | Juliana (workflow y prompt) |
 | Las tres | Diseño, README, presentación y defensa (tareas 0 y 6) | Entre todas |
 
