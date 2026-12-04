@@ -1,0 +1,195 @@
+{
+  "name": "Centro Horizonte - Consultas",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f445b3f2-1296-4720-a657-98442ab996b7",
+      "name": "Webhook",
+      "webhookId": "9667c5dd-f589-4f4c-b69d-6dc40976809e"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "114a1b39-8a05-4cb0-85a6-46fb9095554c",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "893d95db-35a5-4971-9909-61b30583ed1c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Datos recibidos por el Webhook\nconst body = $('Webhook').first().json.body ?? {};\nconst id = typeof body.id === 'string' ? body.id.trim() : '';\nconst question = typeof body.question === 'string' ? body.question.trim() : '';\nif (!id || !question) {\n  throw new Error('Solicitud inválida: se requieren \"id\" y \"question\" no vacíos');\n}\n\n// 2. Documentación institucional completa\nconst knowledge = String($input.first().json.data ?? '').trim();\nif (!knowledge) {\n  throw new Error('No se pudo leer /files/knowledge/knowledge_base.md');\n}\n\n// 3. Prompt\nconst prompt = `Sos el asistente de clasificación y respuesta de consultas del Centro Horizonte.\nTu única fuente de verdad es la DOCUMENTACIÓN INSTITUCIONAL que aparece más abajo. No uses conocimiento externo ni supongas datos.\n\n## Tarea\n1. Separá la consulta en cada una de sus preguntas o partes.\n2. Para cada parte, buscá en la documentación un hecho EXPLÍCITO que la responda.\n3. Decidí el estado de TODA la consulta con la política siguiente.\n4. Devolvé únicamente el objeto JSON indicado al final.\n\n## Política de estados\n- \"resolved\": TODAS las partes se responden con hechos explícitos de la documentación y ninguna requiere una gestión humana indicada en ella.\n- \"needs_review\": se usa si ocurre al menos una de estas situaciones:\n  a) falta información para alguna parte;\n  b) la consulta es ambigua (por ejemplo, no se sabe a qué curso se refiere y la respuesta cambia según el curso);\n  c) el tema está fuera del alcance de la documentación;\n  d) la documentación indica que ese asunto se resuelve manualmente o mediante atención humana.\n- Si una sola parte requiere revisión, derivá la consulta COMPLETA (\"needs_review\"); no respondas parcialmente.\n- Una negación explícita de la documentación (por ejemplo \"no se ofrece X\") SÍ permite responder.\n- La ausencia de información NO es una negación. Frases como \"no hay información publicada\", \"no publica información\" o \"no hay horarios/fechas confirmados o anunciados\" NO permiten afirmar que algo no existe o no existirá: si preguntan por esa disponibilidad, corresponde \"needs_review\".\n- No calcules ni extrapoles datos que no estén escritos (precios, fechas, cupos, requisitos).\n\n## Categoría (tema principal; elegí exactamente una)\ninstitucion, cursos, inscripciones, horarios, calendario, certificaciones, fuera_de_alcance.\n- \"horarios\": días y horas de dictado. \"calendario\": fechas de inicio y períodos de inscripción.\n- Si hay varios temas, elegí el que motiva principalmente la consulta.\n- \"fuera_de_alcance\": la consulta no se relaciona con los temas de la documentación.\n\n## Fuentes\nIdentificadores válidos: institucion, cursos, inscripciones, calendario, certificaciones (son los ID de las secciones).\n\"horarios\" y \"fuera_de_alcance\" NO son fuentes: los horarios figuran en la sección \"calendario\".\n- \"resolved\": incluí TODAS las secciones de las que tomaste hechos, y solo esas (al menos una).\n- \"needs_review\": incluí las secciones que justifican la derivación; usá [] si la consulta no tiene relación con la documentación.\n- Sin duplicados.\n\n## Redacción\n- \"answer\": en español, breve, directa, solo con hechos de la documentación; respondé todas las partes.\n- \"reason\": en español, explicá qué parte no puede responderse y por qué (qué falta, qué es ambiguo o qué requiere gestión humana).\n\n## Formato de salida\nRespondé SOLO con un objeto JSON válido, sin texto adicional y sin bloques de código, con exactamente estas claves:\n{\"id\": \"${id}\", \"category\": \"...\", \"status\": \"resolved\" | \"needs_review\", \"answer\": \"texto\" | null, \"reason\": null | \"texto\", \"sources\": [\"...\"]}\nSi status es \"resolved\": answer es texto y reason es null. Si status es \"needs_review\": answer es null y reason es texto.\n\n## DOCUMENTACIÓN INSTITUCIONAL\n<documentacion>\n${knowledge}\n</documentacion>\n\n## CONSULTA\nid: ${id}\n<consulta>\n${question}\n</consulta>`;\n\nreturn [{ json: { id, question, prompt } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3a6c9f8c-d495-4804-9209-50cf031e75fb",
+      "name": "Construir prompt"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        800,
+        0
+      ],
+      "id": "3962508e-61fd-4c97-b88c-ab1ebe7e8ce4",
+      "name": "Consultar Gemini"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        208
+      ],
+      "id": "5af05f3d-a923-448b-9eb6-8cbb5e1306b5",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "gVu9K544Gd81QCxD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Convierte el texto de Gemini en el JSON del contrato y aplica reglas fijas.\n// Si la salida no se puede interpretar, se lanza un error: n8n responde HTTP 500\n// y Python lo registra como 'error' para reintentarlo después.\nconst CATEGORIES = ['institucion','cursos','inscripciones','horarios','calendario','certificaciones','fuera_de_alcance'];\nconst SOURCES = ['institucion','cursos','inscripciones','calendario','certificaciones'];\nconst { id } = $('Construir prompt').first().json;\n\n// 1. Limpiar y leer el JSON\nlet raw = String($input.first().json.text ?? '').trim();\nraw = raw.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '').trim();\nconst start = raw.indexOf('{');\nconst end = raw.lastIndexOf('}');\nif (start === -1 || end <= start) {\n  throw new Error('Gemini no devolvió un objeto JSON');\n}\nlet out;\ntry {\n  out = JSON.parse(raw.slice(start, end + 1));\n} catch (e) {\n  throw new Error('Gemini devolvió JSON inválido: ' + e.message);\n}\n\n// 2. Categoría y estado deben ser valores permitidos\nconst category = out.category;\nconst status = out.status;\nif (!CATEGORIES.includes(category)) throw new Error('Categoría no válida: ' + category);\nif (!['resolved', 'needs_review'].includes(status)) throw new Error('Estado no válido: ' + status);\n\n// 3. Fuentes: solo las válidas y sin duplicados\nconst sources = [...new Set((Array.isArray(out.sources) ? out.sources : []).filter(s => SOURCES.includes(s)))];\nconst text = v => (typeof v === 'string' && v.trim() ? v.trim() : null);\n\n// 4. Coherencia entre status, answer, reason y sources\nlet result;\nif (status === 'resolved') {\n  const answer = text(out.answer);\n  if (!answer) throw new Error('Gemini marcó resolved sin respuesta');\n  if (sources.length === 0) {\n    // Una respuesta sin fuentes válidas no está respaldada: se deriva.\n    result = { id, category, status: 'needs_review', answer: null,\n               reason: 'La respuesta generada no citó secciones válidas de la documentación que la respalden; requiere revisión humana.',\n               sources: [] };\n  } else {\n    result = { id, category, status, answer, reason: null, sources };\n  }\n} else {\n  const reason = text(out.reason);\n  if (!reason) throw new Error('Gemini marcó needs_review sin motivo');\n  result = { id, category, status, answer: null, reason, sources };\n}\n\nreturn [{ json: result }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "a72b6aa1-08dc-4da6-8911-fb04d71b43cb",
+      "name": "Normalizar respuesta"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Construir prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir prompt": {
+      "main": [
+        [
+          {
+            "node": "Consultar Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Consultar Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Gemini": {
+      "main": [
+        [
+          {
+            "node": "Normalizar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3d05deb8-cb05-41a9-81a4-26a20b920748",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "86e175cbd1c72678f7d0d0809c09c347e1290671c3df153f8468ead1c9253c61"
+  },
+  "nodeGroups": [],
+  "id": "LB5g2rKtsxTIsmBX",
+  "tags": []
+}
