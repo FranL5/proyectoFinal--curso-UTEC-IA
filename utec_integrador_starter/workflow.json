@@ -1,0 +1,220 @@
+{
+  "id": "centro-horizonte-consultas",
+  "name": "Centro Horizonte - Consultas",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consultas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "134ed5f4-a452-4e2c-b59c-dda0125ee134",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6dc9abcb-f5c2-4d89-aa1c-a83186cc649e"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/files/knowledge/knowledge_base.md",
+        "options": {}
+      },
+      "id": "b4763122-d358-4803-80ec-ea5472f23dd0",
+      "name": "Leer base de conocimiento",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data",
+        "destinationKey": "knowledge",
+        "options": {}
+      },
+      "id": "74750eae-b37d-4dd6-9f9a-febfe2f47440",
+      "name": "Extraer texto",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ID de la consulta: {{ $('Webhook').first().json.body.id }}\nPregunta del usuario: {{ $('Webhook').first().json.body.question }}\n\nBase de conocimiento (Centro Horizonte):\n{{ $json.knowledge }}\n\nDevolvé únicamente el objeto JSON de seis campos.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Sos el clasificador de consultas del Centro Horizonte. Respondés únicamente con un objeto JSON válido, sin texto adicional, sin comentarios y sin cercas de código.\n\nUsá exclusivamente los hechos presentes en la base de conocimiento entregada. No inventes información ni cites fuentes que no existan.\n\nEl objeto debe tener exactamente estas seis claves:\n- id: el identificador de la consulta recibido.\n- category: una de institucion, cursos, inscripciones, horarios, calendario, certificaciones, fuera_de_alcance.\n- status: resolved o needs_review.\n- answer: texto no vacío si status es resolved; null si status es needs_review.\n- reason: null si status es resolved; explicación no vacía si status es needs_review.\n- sources: lista sin duplicados con identificadores de secciones usados. Fuentes válidas: institucion, cursos, inscripciones, calendario, certificaciones. Una respuesta resolved debe citar al menos una fuente; en needs_review la lista puede estar vacía.\n\nPolítica:\n- Usá resolved solo si todas las partes relevantes se responden con hechos explícitos de la base y no requieren una actuación humana indicada en ella.\n- Usá needs_review si falta información, la pregunta es ambigua, alguna parte no puede resolverse, el tema está fuera de alcance o la documentación reserva la gestión a una persona.\n- Una negación explícita sobre un tema institucional dentro del alcance puede resolver la pregunta. En cambio, la ausencia de información publicada no confirma que una actividad futura no vaya a existir.\n- Si la base solo indica que no hay información publicada, que no se publica información o que no hay datos confirmados sobre la existencia, disponibilidad o fechas futuras de una actividad, NO respondas que no existirá ni uses resolved: usá needs_review.\n- Si la consulta tiene varias partes y una requiere revisión, derivá el conjunto y explicá el motivo en reason.\n- Si la consulta tiene varias partes, evaluá cada una por separado. Si al menos una parte requiere revisión por ambigüedad, falta de información, fuera de alcance, actuación humana o disponibilidad futura sin datos confirmados, el status global debe ser needs_review, answer debe ser null y reason debe explicar qué parte lo motiva. No la resuelvas aunque las otras partes sí puedan responderse.\n- En consultas con varios temas, elegí la categoría principal y atendé todas las partes en answer cuando sea resolved.\n- En needs_review, incluí en sources las fuentes de la base que justifican la derivación cuando existan.\n- Respondé en español, de forma breve y sustentada en la base.\n\nEjemplo de consulta con varias partes: ante \"Tengo 17 años. ¿Puedo inscribirme y planean ofrecer cursos presenciales en enero de 2027?\", la edad se puede responder, pero la disponibilidad futura de cursos presenciales no está confirmada; por lo tanto el resultado debe ser needs_review."
+            }
+          ]
+        }
+      },
+      "id": "fe4f690e-b056-4ca4-8523-053c1ff17705",
+      "name": "Clasificar y responder",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.1,
+          "maxOutputTokens": 2048
+        }
+      },
+      "id": "efd17084-1f58-4032-ad65-213fff7999dd",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        220
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Om4KdG8kioo8k2zg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const request = $('Webhook').first().json.body;\nconst raw = $input.first().json.text;\nlet text = String(raw ?? '').trim();\n\nconst fence = text.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\nif (fence) {\n  text = fence[1].trim();\n}\nif (!text) {\n  throw new Error('Gemini devolvió una respuesta vacía.');\n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse(text);\n} catch (error) {\n  throw new Error('Gemini no devolvió JSON válido: ' + error.message);\n}\nif (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {\n  throw new Error('La salida de Gemini no es un objeto JSON.');\n}\n\nconst result = { id: request.id };\nfor (const field of ['category', 'status', 'answer', 'reason', 'sources']) {\n  result[field] = parsed[field] ?? null;\n}\nreturn [{ json: result }];"
+      },
+      "id": "ca014114-887a-4e4b-ba18-3907fd76880c",
+      "name": "Validar y normalizar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "b1d418bd-e4a8-4b17-be4e-f14fd4cad17d",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Centro Horizonte - Consultas\n\n1. Seleccioná la credencial **Google Gemini(PaLM) Api** en el nodo *Google Gemini Chat Model*.\n2. Activá el workflow.\n3. El Webhook de producción es `POST /webhook/consultas`.\n\nEl procesador Python envía `{id, question}` y espera los seis campos del contrato.",
+        "height": 220,
+        "width": 360,
+        "color": 4
+      },
+      "id": "46f70220-f6ed-4dba-9dda-c3024eeba322",
+      "name": "Nota de uso",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Leer base de conocimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer base de conocimiento": {
+      "main": [
+        [
+          {
+            "node": "Extraer texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer texto": {
+      "main": [
+        [
+          {
+            "node": "Clasificar y responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar y responder": {
+      "main": [
+        [
+          {
+            "node": "Validar y normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar y normalizar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clasificar y responder",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "134396d0-c7f1-453a-a1d8-da232711b848",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

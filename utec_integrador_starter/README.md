@@ -30,6 +30,86 @@ El equipo desarrollará `processor.py` y `workflow.json` siguiendo la consigna d
 
 Pueden usar las plantillas de `plantillas/` para crear los documentos de `docs/` al comenzar el primer hito. Si ya escribieron sus documentos, conserven ese trabajo. Las plantillas no son evidencias de trabajo hasta que el equipo las complete.
 
+## Ejecutar el procesador de consultas
+
+`processor.py` recorre la carpeta `inbox/`, envía cada consulta al Webhook de n8n,
+valida la respuesta contra el contrato y persiste el resultado en el archivo de estado.
+
+### Requisitos previos
+
+- Python 3.11 o posterior.
+- n8n iniciado y el workflow activo (ver «Iniciar n8n»).
+- Configuración local: copiar `config.example.json` a `config.json` y ajustar los valores.
+
+```bash
+cp config.example.json config.json
+```
+
+`config.json` define:
+
+| Campo | Descripción |
+|---|---|
+| `webhook_url` | URL del Webhook de n8n (por defecto `http://127.0.0.1:5678/webhook/consultas`). |
+| `inbox_dir` | Carpeta con las consultas `*.txt` (por defecto `inbox`). |
+| `state_file` | Archivo JSON donde se persiste el estado (por defecto `data/state.json`). |
+
+Las rutas relativas se resuelven contra la carpeta del archivo de configuración.
+
+### Ejecución
+
+Desde la carpeta del starter:
+
+```bash
+python processor.py
+```
+
+Con una configuración alternativa:
+
+```bash
+python processor.py --config ruta/a/config.json
+```
+
+El procesador:
+
+1. Lee todas las consultas `inbox/*.txt` ordenadas por nombre.
+2. Omite las que ya tienen estado final (`resolved` o `needs_review`).
+3. Envía cada consulta al Webhook como `{"id": <nombre_archivo>, "question": <contenido>}`.
+4. Valida `id`, `category`, `status`, `answer`, `reason` y `sources`.
+5. Guarda el estado de forma atómica en `state_file`.
+
+Cada archivo se reporta con una línea de resultado:
+
+```text
+[resolved] consulta_001 (horarios)
+[needs_review] consulta_002 (inscripciones)
+[error] consulta_003: El Webhook devolvió HTTP 500
+Resumen: 2 procesadas, 0 omitidas, 1 con error, 12 archivos.
+```
+
+### Re-ejecución
+
+Es seguro volver a ejecutarlo: las consultas con estado final se omiten y los
+registros con estado `error` se reintentan en la siguiente ejecución.
+
+### Códigos de salida
+
+| Código | Significado |
+|---|---|
+| `0` | Todo procesado sin errores. |
+| `1` | Una o más consultas fallaron (quedan registradas como `error`). |
+| `2` | Error de configuración (archivo ausente, JSON inválido o carpeta `inbox` inexistente). |
+| `3` | Error de estado (archivo de estado ilegible o no persistible). |
+| `130` | Interrumpido por el usuario (Ctrl+C). |
+
+### Solución de problemas
+
+- **`Error de configuración`**: verificá que `config.json` exista y tenga `webhook_url`,
+  `inbox_dir` y `state_file` como cadenas no vacías.
+- **`Error de estado`**: el archivo de estado contiene JSON inválido; corregilo o eliminalo
+  manualmente (no se sobrescribe solo).
+- **Errores de Webhook**: confirmá que n8n esté activo y el workflow publicado. Podés
+  probar la conexión con `python ask.py "consulta de prueba"`.
+
 ## Documentación de la solución del equipo
 
 Durante el proyecto, reemplacen esta sección con información concreta:
