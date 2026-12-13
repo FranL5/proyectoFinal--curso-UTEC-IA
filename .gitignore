@@ -1,8 +1,11 @@
 .env
 .env.*
 config.json
+**/config.json
 data/*.json
+**/data/*.json
 !data/.gitkeep
+!**/data/.gitkeep
 *.pyc
 __pycache__/
 .venv/

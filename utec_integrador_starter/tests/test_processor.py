@@ -17,6 +17,7 @@ for _path in (str(PROJECT_ROOT), str(TESTS_DIR)):
         sys.path.insert(0, _path)
 
 import processor
+import run_evaluation
 from mock_webhook import MockWebhook
 
 
@@ -233,6 +234,29 @@ class StateTests(ProcessorTestCase):
         self.assertEqual(second, processor.EXIT_ITEM_ERRORS)
         self.assertEqual(len(self.webhook.requests), 2)
 
+    def test_new_consulta_processed_without_reprocessing_finalized(self) -> None:
+        self.add_consulta("consulta_001")
+        self.add_consulta("consulta_002")
+        self.write_state(
+            {
+                "consulta_001": resolved("consulta_001"),
+                "consulta_002": needs_review("consulta_002"),
+            }
+        )
+        self.add_consulta("consulta_013", "Consulta nueva")
+        self.write_config()
+        self.webhook.enqueue(needs_review("consulta_013", category="institucion", sources=["institucion"]))
+
+        code, out, _ = self.run_main()
+
+        self.assertEqual(code, processor.EXIT_OK)
+        self.assertEqual([r["id"] for r in self.webhook.requests], ["consulta_013"])
+        self.assertIn("1 procesadas, 2 omitidas, 0 con error", out)
+        state = self.read_state()
+        self.assertEqual(state["consulta_001"]["status"], "resolved")
+        self.assertEqual(state["consulta_002"]["status"], "needs_review")
+        self.assertEqual(state["consulta_013"]["status"], "needs_review")
+
 
 class ContractTests(ProcessorTestCase):
     def _run_with(self, body: object) -> int:
@@ -326,6 +350,22 @@ class ErrorHandlingTests(ProcessorTestCase):
         self.assertEqual(self.webhook.requests, [])
         self.assert_error("consulta_001", "vacía")
 
+    def test_connection_refused_marks_error_and_preserves_state(self) -> None:
+        self.add_consulta("consulta_001")
+        self.add_consulta("consulta_002")
+        self.write_state({"consulta_001": resolved("consulta_001")})
+        closed_webhook = MockWebhook().start()
+        closed_url = closed_webhook.url
+        closed_webhook.stop()
+        self.write_config(webhook_url=closed_url)
+
+        code, _, _ = self.run_main()
+
+        self.assertEqual(code, processor.EXIT_ITEM_ERRORS)
+        state = self.read_state()
+        self.assertEqual(state["consulta_001"]["status"], "resolved")
+        self.assert_error("consulta_002", "No se pudo leer la respuesta del Webhook")
+
 
 class ConfigTests(ProcessorTestCase):
     def test_missing_config_returns_config_error(self) -> None:
@@ -351,6 +391,37 @@ class ConfigTests(ProcessorTestCase):
 
         self.assertEqual(code, processor.EXIT_CONFIG_ERROR)
         self.assertIn("state_file", err)
+
+
+class EvaluationHelperTests(ProcessorTestCase):
+    def test_run_evaluation_executes_public_idempotency_and_extra_queries(self) -> None:
+        self.add_consulta("consulta_001", "¿Es gratuito?")
+        self.add_consulta("consulta_012", "¿Cuánto dura el curso?")
+        self.add_consulta("consulta_013", "Convenio empresarial")
+        self.write_config()
+        self.webhook.enqueue(resolved("consulta_001"))
+        self.webhook.enqueue(needs_review("consulta_012", sources=["cursos"]))
+        self.webhook.enqueue(
+            needs_review("consulta_013", category="institucion", sources=["institucion"])
+        )
+        out_state = self.root / "eval_out.json"
+
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = run_evaluation.main(
+                ["--config", str(self.config_path), "--output", str(out_state)]
+            )
+
+        self.assertEqual(code, processor.EXIT_OK)
+        self.assertEqual(
+            [r["id"] for r in self.webhook.requests],
+            ["consulta_001", "consulta_012", "consulta_013"],
+        )
+        output = out.getvalue()
+        self.assertIn("2 procesadas, 0 omitidas", output)
+        self.assertIn("0 procesadas, 2 omitidas", output)
+        self.assertIn("1 procesadas, 2 omitidas", output)
+        self.assertTrue(out_state.is_file())
 
 
 if __name__ == "__main__":
