@@ -41,7 +41,7 @@
 | Integrante | Fecha | Sistema | Python | n8n | knowledge_base.md montado | Credencial Gemini | Problemas y solución |
 |---|---|---|---|---|---|---|---|
 | Juliana | 2026-12-01 | Windows | 3.14.0 | 2.46.5 | Sí (3049 bytes) | Conecta OK | Ninguno |
-| Luis | 2026-12-06 | *(confirmar SO)* | *(confirmar versión)* | 2.46.5 | Sí | Conecta OK | Probó el sistema completo y generó `workflow.json`; falta completar versión exacta de Python/SO |
+| Luis | 2026-12-06 | Windows | 3.14.0 | 2.46.5 | Sí | Conecta OK | Probó el sistema completo y generó `workflow.json`; falta completar versión exacta de Python/SO |
 | Francisco | 2026-12-12 | Windows | 3.14.5 | *Pendiente iniciar Docker Desktop* | *Pendiente* | *Pendiente* | Docker 29.4.3 / Compose v5.1.3 instalados; falta iniciar Docker Desktop y verificar n8n + credencial |
 
 - **Comandos de verificación:** `python --version`, `docker compose exec n8n n8n --version`, `docker compose exec n8n ls -l /files/knowledge/knowledge_base.md`.
