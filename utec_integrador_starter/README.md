@@ -4,9 +4,10 @@ Solución del equipo para procesar consultas institucionales del **Centro Horizo
 
 ## Integrantes
 
-- **Juliana Méndez** — Entorno, diseño inicial, workflow de n8n y prompt (tareas 0, 1, 3 y 6).
-- **Luis Noya** — Procesador Python, pruebas unitarias, utilidad `ask.py` y material de defensa (tareas 0, 2 y 6).
-- **Francisco Lema** — Revisión de workflow, integración, pruebas técnicas/funcionales y documentación (tareas 0, 4, 5 y 6).
+- **Juliana Méndez** — Entorno, diseño inicial, primer workflow de n8n y prompt; corridas reales con n8n + Gemini y mejora del prompt.
+- **Luis Noya** — Procesador Python, pruebas automáticas, `ask.py`, versión base del workflow final y material de defensa.
+- **Francisco Lema** — Integración y unificación del workflow, casos propios, `run_evaluation.py` y documentación.
+- **Todo el equipo** — Diseño de la solución, presentación y defensa.
 
 ## Cómo funciona el sistema
 
@@ -44,7 +45,7 @@ inbox/consulta_XXX.txt ──▶ processor.py (Python) ──▶ POST /webhook/c
 | `docs/diseno.md` | Diseño de la solución, responsabilidades, workflow, prompt y decisiones |
 | `docs/bitacora.md` | Integrantes, acuerdos y registro cronológico de sesiones y uso de IA |
 | `docs/pruebas.md` | Pruebas técnicas, esperados previos, resultados y comparación antes/después |
-| `presentacion/README.md` | Guion de presentación, demostración en vivo y preguntas frecuentes ([PDF de apoyo](pdf/defensa.pdf)) |
+| `presentacion/README.md` | Diapositivas, reparto de la presentación, guion de la demostración y preguntas frecuentes ([diapositivas](presentacion/Sistema Inteligente de Gestion de Consultas.pdf) · [PDF de apoyo](pdf/defensa.pdf)) |
 
 ## Reproducción desde una copia limpia
 
@@ -164,7 +165,13 @@ Todas las comprobaciones técnicas, los 12 casos públicos, los 4 casos propios 
 - **Diseño, workflow, prompt y decisiones:** [docs/diseno.md](docs/diseno.md)
 - **Bitácora, aportes y uso de IA:** [docs/bitacora.md](docs/bitacora.md)
 - **Pruebas y comparación antes/después:** [docs/pruebas.md](docs/pruebas.md)
-- **Presentación y guion de demostración:** [presentacion/README.md](presentacion/README.md) y [pdf/defensa.pdf](pdf/defensa.pdf)
+- **Presentación y guion de demostración:** [presentacion/README.md](presentacion/README.md), [diapositivas](presentacion/Sistema Inteligente de Gestion de Consultas.pdf) y [pdf/defensa.pdf](pdf/defensa.pdf)
 - **Especificación técnica y rúbrica de referencia:** [especificacion_tecnica.md](especificacion_tecnica.md) y [criterios_evaluacion.md](criterios_evaluacion.md)
 
-**Limitaciones principales:** Python garantiza el contrato de datos pero no la veracidad semántica del texto generado (verificada manualmente contra `knowledge_base.md`); el enfoque sin RAG es adecuado para una base de 3 KB pero requeriría recuperación de fragmentos si la documentación creciera significativamente.
+### Limitaciones conocidas
+
+- **Contrato vs. contenido:** Python garantiza el formato de la respuesta, pero no que el texto sea verdadero; el contenido se verificó a mano contra `knowledge_base.md`.
+- **Variación del modelo:** aun con temperatura 0.1, una misma consulta puede variar. En una corrida `consulta_002` respondió «19:00 a 19:00» y al repetirla tres veces salió bien (ver [docs/pruebas.md](docs/pruebas.md), sección 4).
+- **Redacción:** antes de la mejora del prompt el modelo podía contradecirse («Sí, es gratuito» ante «¿tiene costo?»).
+- **Sin RAG:** enviar la documentación completa funciona para una base de 3 KB, pero no escalaría a documentos grandes.
+- **Consultas finalizadas:** no se reprocesan; para cambiar una consulta hay que usar un identificador nuevo.

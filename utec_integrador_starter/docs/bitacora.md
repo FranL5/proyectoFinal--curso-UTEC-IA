@@ -53,7 +53,7 @@
 - **Fecha y participantes:** 2026-12-04 — Juliana
 - **Propósito de la sesión:** revisar el estado del repositorio antes de empezar el workflow.
 - **Cambios realizados y evidencia asociada:** se recuperó `docs/diseno.md`, que había quedado en los cambios guardados aparte (stash) de GitHub Desktop sin subirse; se agregaron `.gitignore` y `data/.gitkeep` del starter, que no se habían subido.
-- **Dificultades y cómo se investigaron:** al subir el starter no se incluyó `.gitignore` (Windows oculta los archivos que empiezan con punto). Sin él, archivos como `.env` o `config.json` podían terminar en el repositorio. Se detectó un archivo `.env` local con una clave: no llegó a GitHub, pero por precaución se decidió revocarla, generar una nueva y actualizar la credencial de n8n (confirmar cuando esté hecho).
+- **Dificultades y cómo se investigaron:** al subir el starter no se incluyó `.gitignore` (Windows oculta los archivos que empiezan con punto). Sin él, archivos como `.env` o `config.json` podían terminar en el repositorio. Se detectó un archivo `.env` local con una clave: no llegó a GitHub, pero por precaución se decidió revocarla, generar una nueva y actualizar la credencial de n8n.
 - **Decisiones y motivos:** la clave de Gemini se guarda solo en la credencial de n8n; el proyecto no necesita un `.env`.
 - **Uso de IA o ayuda externa y cómo se verificó:** Claude revisó el repositorio y detectó el stash y la falta de `.gitignore`; se verificó en GitHub Desktop que `.env` no aparezca en los cambios.
 - **Próximos pasos y responsables:** completar las filas de entorno de Luis y de Francisco; construir el workflow (tarea 3) — Juliana.
