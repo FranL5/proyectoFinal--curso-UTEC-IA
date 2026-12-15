@@ -45,7 +45,7 @@ inbox/consulta_XXX.txt ──▶ processor.py (Python) ──▶ POST /webhook/c
 | `docs/diseno.md` | Diseño de la solución, responsabilidades, workflow, prompt y decisiones |
 | `docs/bitacora.md` | Integrantes, acuerdos y registro cronológico de sesiones y uso de IA |
 | `docs/pruebas.md` | Pruebas técnicas, esperados previos, resultados y comparación antes/después |
-| `presentacion/README.md` | Diapositivas, reparto de la presentación, guion de la demostración y preguntas frecuentes ([diapositivas](presentacion/Sistema Inteligente de Gestion de Consultas.pdf)|
+| `presentacion/README.md` | Diapositivas, reparto de la presentación, guion de la demostración y preguntas frecuentes ([diapositivas](presentacion/Sistema%20Inteligente%20de%20Gestion%20de%20Consultas.pdf)) |
 
 ## Reproducción desde una copia limpia
 
@@ -165,7 +165,7 @@ Todas las comprobaciones técnicas, los 12 casos públicos, los 4 casos propios 
 - **Diseño, workflow, prompt y decisiones:** [docs/diseno.md](docs/diseno.md)
 - **Bitácora, aportes y uso de IA:** [docs/bitacora.md](docs/bitacora.md)
 - **Pruebas y comparación antes/después:** [docs/pruebas.md](docs/pruebas.md)
-- **Presentación y guion de demostración:** [presentacion/README.md](presentacion/README.md), [diapositivas](presentacion/Sistema Inteligente de Gestion de Consultas.pdf) y [pdf/defensa.pdf](pdf/defensa.pdf)
+- **Presentación y guion de demostración:** [presentacion/README.md](presentacion/README.md) y [diapositivas (PDF)](presentacion/Sistema%20Inteligente%20de%20Gestion%20de%20Consultas.pdf)
 - **Especificación técnica y rúbrica de referencia:** [especificacion_tecnica.md](especificacion_tecnica.md) y [criterios_evaluacion.md](criterios_evaluacion.md)
 
 ### Limitaciones conocidas

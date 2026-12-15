@@ -120,5 +120,5 @@ Ver la distribución de tareas, historial de sesiones y acuerdos en la [bitácor
 
 ## Mejoras posibles (no implementadas)
 
-- **Caché de la base de conocimiento:** guardar el texto de `knowledge_base.md` en la memoria del workflow (`$getWorkflowStaticData`) para no leerlo en cada consulta. No se implementó porque el archivo es pequeño (3 KB) y lo que más demora es la llamada a Gemini; 
+- **Caché de la base de conocimiento:** guardar el texto de `knowledge_base.md` en la memoria del workflow (`$getWorkflowStaticData`) para no leerlo en cada consulta. No se implementó porque el archivo es pequeño (3 KB) y lo que más demora es la llamada a Gemini.
 - **Temperatura 0:** podría reducir errores puntuales como el «19:00 a 19:00» observado en `consulta_002`; habría que repetir la comparación para confirmarlo.
