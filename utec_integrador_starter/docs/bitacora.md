@@ -42,7 +42,7 @@
 |---|---|---|---|---|---|---|---|
 | Juliana | 2026-12-01 | Windows | 3.14.0 | 2.46.5 | Sí (3049 bytes) | Conecta OK | Ninguno |
 | Luis | 2026-12-06 | Windows | 3.14.0 | 2.46.5 | Sí | Conecta OK | Probó el sistema completo y generó `workflow.json`; falta completar versión exacta de Python/SO |
-| Francisco | 2026-12-12 | Windows | 3.14.5 | 2.46.5 | Sí | Conecta OK | Docker 29.4.3 / Ninguno |
+| Francisco | 2026-12-12 | Windows | 3.14.5 | 2.46.5 | Sí | Conecta OK | Ninguno |
 
 - **Comandos de verificación:** `python --version`, `docker compose exec n8n n8n --version`, `docker compose exec n8n ls -l /files/knowledge/knowledge_base.md`.
 - **Uso de IA o ayuda externa y cómo se verificó:** se consultó a Claude por los pasos para crear la credencial; se verificó con la prueba de conexión de n8n.
