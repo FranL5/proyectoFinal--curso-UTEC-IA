@@ -45,7 +45,7 @@ inbox/consulta_XXX.txt ──▶ processor.py (Python) ──▶ POST /webhook/c
 | `docs/diseno.md` | Diseño de la solución, responsabilidades, workflow, prompt y decisiones |
 | `docs/bitacora.md` | Integrantes, acuerdos y registro cronológico de sesiones y uso de IA |
 | `docs/pruebas.md` | Pruebas técnicas, esperados previos, resultados y comparación antes/después |
-| `presentacion/README.md` | Diapositivas, reparto de la presentación, guion de la demostración y preguntas frecuentes ([diapositivas](presentacion/Sistema Inteligente de Gestion de Consultas.pdf) · [PDF de apoyo](pdf/defensa.pdf)) |
+| `presentacion/README.md` | Diapositivas, reparto de la presentación, guion de la demostración y preguntas frecuentes ([diapositivas](presentacion/Sistema Inteligente de Gestion de Consultas.pdf)|
 
 ## Reproducción desde una copia limpia
 
