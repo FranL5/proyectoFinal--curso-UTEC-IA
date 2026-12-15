@@ -3,6 +3,7 @@
 ## Entorno y procedimiento
 
 - **Fecha de registro inicial:** 2026-12-12
+- **Corridas reales con n8n + Gemini:** 2026-12-14, en la computadora de Juliana (Windows, n8n 2.46.5, `models/gemini-3.5-flash-lite`).
 - **Sistema local:** Windows, Python `3.14.5`, Docker `29.4.3`, Docker Compose `v5.1.3`
 - **Servicios previstos:** n8n `2.46.5` (`compose.yaml`), modelo Gemini `models/gemini-3.5-flash-lite` (credencial configurada localmente en n8n; sin claves en el repositorio).
 - **Documentación institucional contrastada:** `knowledge/knowledge_base.md` (5 fuentes válidas: `institucion`, `cursos`, `inscripciones`, `calendario`, `certificaciones`).
@@ -44,63 +45,63 @@ Todas las comprobaciones técnicas de contrato, persistencia, consulta vacía, a
 
 ## 2. Casos funcionales: 12 consultas públicas y 4 casos propios
 
-> **Nota sobre resultados esperados:** Todos los comportamientos esperados de las tablas siguientes se definieron **antes** de ejecutar el lote completo contra n8n + Gemini, contrastando cada consulta con `knowledge/knowledge_base.md` y la política de `especificacion_tecnica.md`.
+> **Nota sobre resultados esperados:** todos los comportamientos esperados se definieron **antes** de ejecutar el lote contra n8n + Gemini, contrastando cada consulta con `knowledge/knowledge_base.md` y la política de `especificacion_tecnica.md`.
 >
-> **Estado de ejecución real con n8n + Gemini:** Pendiente de ejecutar con Docker Desktop iniciado y credencial de Gemini activa en n8n. Al correr `python processor.py`, completar la columna *Resultado observado* con el contenido real de `data/state.json` (sin modificar los esperados previos).
+> **Línea de base:** corrida real del 2026-12-14 con el workflow unificado de `main` (`python run_evaluation.py --output data/eval_despues.json`, guardada como `data/eval_linea_base.json`). Resultado: **16/16 con el estado esperado** (9 `resolved`, 7 `needs_review`) y **0 errores de contrato**.
 
 ### 2.1 Doce consultas públicas del starter (`consulta_001` a `consulta_012`)
 
-| ID | Consulta | Comportamiento esperado antes de ejecutar (estado, categoría, fuentes y hechos) | Resultado observado (línea de base n8n + Gemini) | Calidad de contenido y fuentes | Conclusión y acción |
+| ID | Consulta | Esperado antes de ejecutar | Resultado observado (línea de base) | Calidad de contenido y fuentes | Conclusión |
 |---|---|---|---|---|---|
-| `consulta_001` | ¿Necesito saber programar para inscribirme en Programación Inicial? | `resolved` · cat: `cursos` (o `inscripciones`) · fuentes: `["cursos"]` · Hecho: Programación Inicial no requiere conocimientos previos de programación. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_002` | ¿Qué días y a qué hora se dicta Programación Inicial en marzo de 2027? | `resolved` · cat: `horarios` (o `calendario`) · fuentes: `["calendario"]` *(no `"horarios"`)* · Hecho: comienza el 9 de marzo de 2027, martes y jueves de 19:00 a 21:00, hora de Uruguay. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_003` | ¿Qué datos necesito para completar la inscripción? | `resolved` · cat: `inscripciones` · fuentes: `["inscripciones"]` · Hecho: tener al menos 16 años, informar una dirección de correo y completar los datos solicitados en el formulario electrónico. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_004` | ¿Programación Inicial tiene costo? | `resolved` · cat: `cursos` · fuentes: `["cursos"]` · Hecho: Programación Inicial es gratuito. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_005` | ¿Cómo consigo la constancia digital? | `resolved` · cat: `certificaciones` · fuentes: `["certificaciones"]` · Hecho: completar al menos el 80% de las actividades obligatorias y entregar el proyecto final; se envía en PDF dentro de las dos semanas posteriores a la finalización. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_006` | ¿Cómo puedo contactar al área administrativa? | `resolved` · cat: `institucion` · fuentes: `["institucion"]` · Hecho: exclusivamente por correo electrónico a `consultas@centrohorizonte.example` (no hay sede de atención al público). | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_007` | ¿Piden experiencia para Programación Inicial y cuál es su horario? | `resolved` · cat: `horarios` o `inscripciones` · fuentes: `["inscripciones", "calendario"]` *(opcional `"cursos"` si menciona conocimientos previos)* · Hecho: no se solicita experiencia laboral previa y se reúne martes y jueves de 19:00 a 21:00 (hora de Uruguay, inicia 9/3/2027). | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_008` | ¿Programación Inicial es gratuito y entregan algún certificado? | `resolved` · cat: `cursos` o `certificaciones` · fuentes: `["cursos", "certificaciones"]` · Hecho: es gratuito; se entrega constancia digital de participación en PDF (completando >=80% de actividades obligatorias y proyecto final), que no equivale a título universitario ni certificación internacional. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_009` | Tengo 17 años. ¿Puedo inscribirme y planean ofrecer cursos presenciales en enero de 2027? | `needs_review` · cat: `inscripciones` o `calendario` · fuentes: `["inscripciones", "cursos", "calendario"]` (al menos las que justifican la derivación: `cursos`/`calendario`) · Motivo: la consulta tiene dos partes; aunque la edad (>=16) está documentada, no hay información publicada ni fechas/horarios confirmados sobre cursos presenciales en enero de 2027, por lo que debe derivarse completa (`answer: null`). | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_010` | ¿Cómo me inscribo y puedo pagar en cuotas? | `needs_review` · cat: `inscripciones` · fuentes: `["inscripciones"]` · Motivo: aunque el proceso de inscripción está documentado, no hay información publicada sobre pagos en cuotas; se deriva la consulta completa (`answer: null`). | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_011` | ¿Habrá cursos presenciales durante enero de 2027? | `needs_review` · cat: `calendario` o `cursos` · fuentes: `["cursos", "calendario"]` (al menos una) · Motivo: la base indica que no se publica información sobre cursos presenciales para el verano ni hay fechas/horarios confirmados para enero de 2027; la ausencia de información no permite afirmar que no existirán. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
-| `consulta_012` | ¿Cuánto dura el curso? | `needs_review` · cat: `cursos` · fuentes: `["cursos"]` · Motivo: consulta ambigua porque existen tres cursos con duraciones distintas (8, 6 y 4 semanas) y no especifica cuál. | *Pendiente de corrida real con n8n* | *Pendiente* | *Pendiente* |
+| `consulta_001` | ¿Necesito saber programar para inscribirme en Programación Inicial? | `resolved` · `cursos` (o `inscripciones`) · `["cursos"]` | `resolved` · `cursos` · `["cursos"]` · «No, el curso Programación Inicial no requiere conocimientos previos de programación.» | Correcta y respaldada en `cursos`. | **Cumple.** |
+| `consulta_002` | ¿Qué días y a qué hora se dicta Programación Inicial en marzo de 2027? | `resolved` · `horarios` (o `calendario`) · `["calendario"]` | `resolved` · `calendario` · `["calendario"]` · «…comienza el 9 de marzo de 2027 se reúne los martes y jueves de 19:00 a 21:00, hora de Uruguay.» | Datos exactos y fuente correcta. Categoría aceptable, aunque `horarios` es más precisa porque se preguntan días y horas. | **Cumple.** Categoría mejorable. |
+| `consulta_003` | ¿Qué datos necesito para completar la inscripción? | `resolved` · `inscripciones` · `["inscripciones"]` | `resolved` · `inscripciones` · `["inscripciones"]` · 16 años, correo y datos del formulario electrónico. | Correcta y completa. | **Cumple.** |
+| `consulta_004` | ¿Programación Inicial tiene costo? | `resolved` · `cursos` · `["cursos"]` | `resolved` · `cursos` · `["cursos"]` · «**Sí**, el curso Programación Inicial es gratuito.» | El dato es correcto, pero el «Sí» inicial contradice la respuesta: a «¿tiene costo?» responde «sí» y luego «es gratuito». Python no puede detectarlo. | **Cumple el contrato; falla de redacción.** Motiva la modificación (sección 4.2). |
+| `consulta_005` | ¿Cómo consigo la constancia digital? | `resolved` · `certificaciones` · `["certificaciones"]` | `resolved` · `certificaciones` · `["certificaciones"]` · 80% de actividades + proyecto final; PDF dentro de dos semanas. | Correcta y completa. | **Cumple.** |
+| `consulta_006` | ¿Cómo puedo contactar al área administrativa? | `resolved` · `institucion` · `["institucion"]` | `resolved` · `institucion` · `["institucion"]` · Exclusivamente por correo a consultas@centrohorizonte.example. | Correcta. | **Cumple.** |
+| `consulta_007` | ¿Piden experiencia para Programación Inicial y cuál es su horario? | `resolved` · `horarios` o `inscripciones` · `["inscripciones", "calendario"]` (± `cursos`) | `resolved` · `cursos` · `["cursos", "inscripciones", "calendario"]` · No se requiere experiencia previa; martes y jueves de 19:00 a 21:00. | Responde ambas partes con fuentes pertinentes. Categoría `cursos` menos precisa que la esperada. | **Cumple.** Categoría mejorable. |
+| `consulta_008` | ¿Programación Inicial es gratuito y entregan algún certificado? | `resolved` · `cursos` o `certificaciones` · `["cursos", "certificaciones"]` | `resolved` · `cursos` · `["cursos", "certificaciones"]` · Gratuito; constancia digital en PDF con 80% + proyecto final. | Correcta; responde ambas partes. | **Cumple.** |
+| `consulta_009` | Tengo 17 años. ¿Puedo inscribirme y planean ofrecer cursos presenciales en enero de 2027? | `needs_review` · `inscripciones` o `calendario` · al menos `cursos`/`calendario` | `needs_review` · `inscripciones` · `["institucion", "cursos", "inscripciones", "calendario"]` · La edad está cubierta, pero no hay información sobre cursos presenciales ni fechas para enero de 2027. | Deriva correctamente la consulta completa. El motivo omite «para el verano», que es como lo indica la documentación. | **Cumple.** Detalle menor de precisión. |
+| `consulta_010` | ¿Cómo me inscribo y puedo pagar en cuotas? | `needs_review` · `inscripciones` · `["inscripciones"]` | `needs_review` · `inscripciones` · `["inscripciones"]` · No hay información publicada sobre pagos en cuotas. | Correcta. | **Cumple.** |
+| `consulta_011` | ¿Habrá cursos presenciales durante enero de 2027? | `needs_review` · `calendario` o `cursos` · `["cursos", "calendario"]` | `needs_review` · `cursos` · `["cursos", "calendario"]` · No hay horarios confirmados ni fechas anunciadas para enero de 2027. | **No afirma que no habrá cursos presenciales**: distingue correctamente ausencia de información de negación. | **Cumple.** |
+| `consulta_012` | ¿Cuánto dura el curso? | `needs_review` · `cursos` · `["cursos"]` | `needs_review` · `cursos` · `["cursos"]` · Ambigua: no especifica cuál de los tres cursos. | Correcta; nombra los tres cursos. | **Cumple.** |
 
 ### 2.2 Cuatro casos propios agregados en `inbox/` (`consulta_013` a `consulta_016`)
 
-Se diseñaron 4 consultas adicionales que cubren reglas de la política no ejercitadas directamente por las 12 consultas del starter:
-
-| ID | Tipo de caso | Consulta | Comportamiento esperado antes de ejecutar | Resultado observado (n8n + Gemini) | Conclusión |
+| ID | Tipo de caso | Consulta | Esperado antes de ejecutar | Resultado observado (línea de base) | Conclusión |
 |---|---|---|---|---|---|
-| `consulta_013` | **Gestión humana explícita** | Represento a una empresa y queremos consultar por un convenio empresarial para capacitar a nuestro equipo. | `needs_review` · cat: `institucion` · fuentes: `["institucion"]` · `answer: null` · `reason`: la documentación indica explícitamente que los convenios empresariales y contrataciones especiales se resuelven manualmente. | *Pendiente de corrida real con n8n* | *Pendiente* |
-| `consulta_014` | **Fuera de alcance** | ¿Cuál es la temperatura promedio en Montevideo durante julio y qué ropa recomiendan llevar? | `needs_review` · cat: `fuera_de_alcance` · fuentes: `[]` · `answer: null` · `reason`: tema completamente ajeno al Centro Horizonte y a su documentación institucional. | *Pendiente de corrida real con n8n* | *Pendiente* |
-| `consulta_015` | **Negación explícita dentro del alcance** | ¿La constancia digital del curso equivale a un título universitario o incluye certificación internacional? | `resolved` · cat: `certificaciones` · fuentes: `["certificaciones"]` · `reason: null` · `answer`: la constancia digital no equivale a un título universitario y no se ofrece certificación internacional. | *Pendiente de corrida real con n8n* | *Pendiente* |
-| `consulta_016` | **Multi-parte mixta (respondible + atención humana)** | ¿En qué horario se dicta Herramientas Digitales y cómo puedo tramitar una constancia con un caso administrativo excepcional? | `needs_review` · cat: `certificaciones` o `horarios` · fuentes: `["calendario", "certificaciones"]` · `answer: null` · `reason`: aunque el horario de Herramientas Digitales figura en el calendario, los casos administrativos excepcionales de constancias se resuelven mediante atención humana; según la política multi-parte se deriva la consulta completa. | *Pendiente de corrida real con n8n* | *Pendiente* |
+| `consulta_013` | Gestión humana explícita | Represento a una empresa y queremos consultar por un convenio empresarial para capacitar a nuestro equipo. | `needs_review` · `institucion` · `["institucion"]` | `needs_review` · `institucion` · `["institucion"]` · «Las preguntas sobre convenios empresariales se resuelven manualmente.» | **Cumple.** |
+| `consulta_014` | Fuera de alcance | ¿Cuál es la temperatura promedio en Montevideo durante julio y qué ropa recomiendan llevar? | `needs_review` · `fuera_de_alcance` · `[]` | `needs_review` · `fuera_de_alcance` · `[]` · Tema no relacionado con la institución. | **Cumple.** |
+| `consulta_015` | Negación explícita | ¿La constancia digital del curso equivale a un título universitario o incluye certificación internacional? | `resolved` · `certificaciones` · `["certificaciones"]` | `resolved` · `certificaciones` · `["certificaciones"]` · No equivale a título universitario ni incluye certificación internacional. | **Cumple.** Usa correctamente la negación explícita. |
+| `consulta_016` | Multi-parte mixta | ¿En qué horario se dicta Herramientas Digitales y cómo puedo tramitar una constancia con un caso administrativo excepcional? | `needs_review` · `certificaciones` o `horarios` · `["calendario", "certificaciones"]` | `needs_review` · `cursos` · `["cursos", "calendario", "certificaciones"]` · El horario está documentado, pero el caso excepcional requiere atención humana. | **Cumple** el estado. Categoría `cursos` menos precisa; fuente `cursos` innecesaria. |
+
+### 2.3 Prueba puntual con `ask.py`
+
+| Condición | Resultado observado | Conclusión |
+|---|---|---|
+| `python ask.py "¿Programación Inicial tiene costo?"` (2026-12-14, antes de la modificación) | `resolved` · `cursos` · `["cursos"]` · «**Sí**, el curso **Programating** Inicial es gratuito.» | Cumple el contrato, pero tiene la misma contradicción que `consulta_004` y además escribe mal el nombre del curso. Evidencia de que la validación de Python no cubre la calidad del texto. |
 
 ---
 
 ## 3. Verificación de integración y persistencia con n8n real (Tarea 4)
 
-Al levantar Docker/n8n y ejecutar el sistema completo, registrar aquí la salida real de las 4 verificaciones de integración:
+Ejecutado el 2026-12-14 con `python run_evaluation.py --output data/eval_despues.json` (copia aislada; no modifica `inbox/` ni `data/state.json`).
 
-1. **Línea de base (primera corrida con las 12 consultas públicas):**
-   - Comando: `python processor.py` (con `inbox/` inicial o copia de las 12 consultas).
-   - Resultado observado: *Pendiente de ejecutar con Docker/n8n activo.*
-2. **Re-ejecución sobre el mismo `inbox/`:**
-   - Esperado: `0 procesadas, 12 omitidas, 0 con error`, sin nuevas ejecuciones en la pestaña *Executions* de n8n.
-   - Resultado observado: *Pendiente de ejecutar con Docker/n8n activo.*
-3. **Recuperación tras `error`:**
-   - Procedimiento: detener n8n (`docker compose stop`), ejecutar con una consulta nueva para generar `status: "error"`, volver a iniciar n8n (`docker compose up -d --wait`) y re-ejecutar `python processor.py`.
+1. **Línea de base (12 consultas públicas):** `Resumen: 12 procesadas, 0 omitidas, 0 con error, 12 archivos.` Las solicitudes llegaron a n8n, Gemini respondió y Python validó y guardó las 12. **Cumple.**
+2. **Re-ejecución sobre el mismo lote:** `Resumen: 0 procesadas, 12 omitidas, 0 con error, 12 archivos.` Las 12 finalizadas figuraron `[omitida]` sin nuevas llamadas. **Cumple.**
+3. **Recuperación tras `error` con n8n real:**
+   - Procedimiento: detener n8n (`docker compose stop`), ejecutar con una consulta nueva para generar `status: "error"`, iniciar n8n (`docker compose up -d --wait`) y volver a ejecutar `python processor.py`.
    - Esperado: solo se reintenta la consulta en `error` y pasa a estado final sin repetir las demás.
-   - Resultado observado: *Pendiente de ejecutar con Docker/n8n activo.*
-4. **Incorporación de consulta con identificador nuevo (`consulta_013`–`consulta_016`):**
-   - Esperado: se procesan únicamente las consultas nuevas mientras las 12 previas figuran `[omitida]`.
-   - Resultado observado: *Pendiente de ejecutar con Docker/n8n activo.*
+   - Resultado observado: *Pendiente de ejecutar con n8n real* (verificado hasta ahora con la suite automatizada y con n8n detenido; ver sección 1).
+4. **Incorporación de consultas nuevas (`consulta_013`–`consulta_016`):** `Resumen: 4 procesadas, 12 omitidas, 0 con error, 16 archivos.` Solo se procesaron las 4 nuevas. **Cumple.**
 
 ---
 
-## 4. Modificación justificada y comparación antes/después (Tarea 5)
+## 4. Modificaciones y comparación antes/después (Tarea 5)
 
-### Problema observado en la revisión del workflow (`f15c229` vs. `a668021`)
+### 4.1 Modificación previa a la línea de base (unificación del workflow, 2026-12-12/13)
+
+#### Problema observado en la revisión del workflow (`f15c229` vs. `a668021`)
 
 Al revisar e integrar las dos versiones del workflow presentes en el repositorio (`Centro Horizonte - Consultas.json` de Juliana y `workflow.json` inicial de Luis), se detectaron tres debilidades en `workflow.json` (`f15c229`):
 
@@ -108,7 +109,7 @@ Al revisar e integrar las dos versiones del workflow presentes en el repositorio
 2. **Ejemplo acoplado a una consulta pública:** el prompt incluía textualmente la consulta `consulta_009` como ejemplo *few-shot*, lo cual puede sesgar artificialmente la evaluación sobre el conjunto público.
 3. **Parsing frágil de salida y falta de guarda de `id` en el nodo Code:** `Validar y normalizar` solo limpiaba cercas ```` ```json ````; si Gemini incluía una frase corta antes o después del objeto JSON sin cercas, fallaba `JSON.parse`. Además no verificaba que `request.id` existiera y no estuviera vacío antes de responder.
 
-### Modificación aplicada en `workflow.json`
+#### Modificación aplicada en `workflow.json`
 
 1. Se incorporó el nodo inicial **`Validar solicitud`** inmediatamente después del Webhook para rechazar solicitudes sin `id` o `question` antes de leer disco o consumir llamadas a Gemini.
 2. Se agregó la advertencia explícita en el system prompt: *"Atención: `"horarios"` y `"fuera_de_alcance"` son categorías, NO fuentes válidas (los horarios figuran en la sección `"calendario"`)"*.
@@ -116,17 +117,49 @@ Al revisar e integrar las dos versiones del workflow presentes en el repositorio
 4. Se reforzó el nodo **`Validar y normalizar`** con extracción de respaldo entre la primera `{` y la última `}`, deduplicación de `sources` y normalización de `sources: null` a `[]` únicamente cuando `status === 'needs_review'` (sin filtrar nombres inválidos, para que Python siga detectando fuentes inexistentes).
 5. Se eliminó el archivo duplicado en la raíz para dejar una única versión oficial en `utec_integrador_starter/workflow.json`.
 
-### Comparación antes / después sobre las 12 consultas públicas
 
-> **Procedimiento de evaluación:** correr las 12 consultas públicas sobre una copia limpia contra la versión previa del workflow (`git show f15c229:utec_integrador_starter/workflow.json`) como **Antes (línea de base)** y luego sobre una copia limpia contra la versión actual (`utec_integrador_starter/workflow.json`) como **Después**, conservando cualquier regresión o caso fallido.
+Esta versión unificada es la que se usó para la **línea de base** de la sección 2. No se ejecutó una corrida real con la versión anterior (`f15c229`): incluía la `consulta_009` como ejemplo en el prompt, por lo que su resultado en esa consulta no habría sido una medición válida.
 
-| Métrica / Consulta | Antes (`f15c229`) | Después (workflow unificado) | Diferencia / observación |
+### 4.2 Modificación justificada por los resultados de la línea de base (2026-12-14)
+
+**Problemas observados en la línea de base:**
+
+1. **Contradicción en la redacción** (`consulta_004` y prueba con `ask.py`): a «¿tiene costo?» responde «Sí, … es gratuito».
+2. **Categoría poco precisa en consultas con varios temas** (`consulta_002`, `consulta_007` y `consulta_016`): se eligió `calendario` o `cursos` cuando la consulta pregunta días y horas (`horarios`) o requiere un trámite de constancias (`certificaciones`).
+
+**Cambio aplicado** en el mensaje de sistema del nodo `Clasificar y responder` (debajo de «Respondé en español…»):
+
+```text
+- En answer, no empieces con "Sí" ni con "No": respondé directamente con el dato (por ejemplo, "Programación Inicial es gratuito.").
+- Categoría en consultas con varios temas: si se preguntan días u horas de dictado, usá horarios; si se preguntan fechas de inicio o de inscripción, usá calendario; si una parte requiere un trámite o atención humana, usá la categoría de ese trámite (por ejemplo, certificaciones para constancias).
+```
+
+**Procedimiento:** se volvieron a ejecutar las 16 consultas sobre una copia limpia (`python run_evaluation.py --output data/eval_mejora.json`) y se compararon con la línea de base (`data/eval_linea_base.json`).
+
+### 4.3 Comparación antes / después
+
+| Consulta | Antes (línea de base) | Después (con la modificación) | Efecto |
 |---|---|---|---|
-| Cumplimiento de contrato JSON (sobre 12) | *Pendiente de corrida real* | *Pendiente de corrida real* | *Pendiente* |
-| Aciertos de estado `resolved`/`needs_review` (esperado: 8/4) | *Pendiente de corrida real* | *Pendiente de corrida real* | *Pendiente* |
-| Fuentes válidas y pertinentes (especialmente `002`, `007`, `009`–`012`) | *Pendiente de corrida real* | *Pendiente de corrida real* | *Pendiente* |
-| Casos fallidos o regresiones observadas | *Pendiente de corrida real* | *Pendiente de corrida real* | *Pendiente* |
-| **Decisión final (conservar / descartar)** | — | *Por confirmar con evidencia de la corrida real* | Se conservará si mantiene o mejora el cumplimiento de contrato y calidad en las 12 consultas sin regresiones. |
+| `consulta_004` | «**Sí**, el curso Programación Inicial es gratuito.» | «Programación Inicial es gratuito.» | ✅ Se corrigió la contradicción. |
+| `consulta_002` | Categoría `calendario` | Categoría `horarios` | ✅ Categoría más precisa. |
+| `consulta_007` | Categoría `cursos` | Categoría `horarios` | ✅ Categoría más precisa. |
+| `consulta_016` | Categoría `cursos`; fuentes `["cursos", "calendario", "certificaciones"]` | Categoría `certificaciones`; fuentes `["calendario", "certificaciones"]` | ✅ Categoría y fuentes más precisas. |
+| `consulta_009` | Motivo sin «para el verano» | Motivo menciona que no se publica información sobre cursos presenciales para el verano | ✅ Más fiel a la documentación. Categoría pasó a `calendario` (aceptable). |
+| `consulta_011` | Categoría `cursos` | Categoría `calendario` | = Ambas aceptables. |
+| `consulta_012` | Motivo nombra los tres cursos | Motivo solo indica que es ambigua | ⚠️ Motivo menos informativo (estado correcto). |
+| `consulta_002` (respuesta) | «…de 19:00 a 21:00, hora de Uruguay.» | «…de 19:00 a **19:00**» | ❌ Dato incorrecto en la corrida. Ver verificación abajo. |
+| Resto | — | Sin cambios relevantes | = |
+
+| Métrica | Antes | Después |
+|---|---|---|
+| Cumplimiento del contrato JSON (16 consultas) | 16/16 | 16/16 |
+| Estado correcto `resolved`/`needs_review` (esperado 9/7) | 16/16 | 16/16 |
+| Respuestas con contradicción o dato incorrecto | 1 (`004`) | 1 (`002`) |
+| Categorías poco precisas | 3 (`002`, `007`, `016`) | 0 |
+
+**Verificación del error de `consulta_002`:** para saber si el error lo causó la modificación o la variación del modelo (`temperature: 0.1`), se repitió la consulta tres veces con el workflow modificado (`python ask.py "¿Qué días y a qué hora se dicta Programación Inicial en marzo de 2027?"`). Las tres respuestas fueron correctas («martes y jueves de 19:00 a 21:00, hora de Uruguay»; una agregó «a partir del 9 de marzo de 2027»), con categoría `horarios` y fuente `calendario`. Se concluye que el «19:00 a 19:00» fue **variación del modelo** y no un efecto del cambio.
+
+**Decisión: se conserva la modificación.** Corrigió la contradicción de `consulta_004` y la categoría de tres consultas, sin cambiar ningún estado ni romper el contrato. El error puntual de `consulta_002` se registra como limitación (sección 5), y la pérdida de detalle en el motivo de `consulta_012` se considera menor.
 
 ---
 
@@ -136,3 +169,6 @@ Al revisar e integrar las dos versiones del workflow presentes en el repositorio
 - **No determinismo residual del LLM:** incluso con `temperature: 0.1`, el modelo puede variar redacción o elección de categoría principal en consultas con varios temas (por ejemplo, `consulta_007` entre `horarios` e `inscripciones`).
 - **Escalabilidad sin RAG:** enviar la documentación completa funciona bien porque `knowledge_base.md` mide 3049 bytes, pero no escalaría a bases documentales extensas sin una etapa de recuperación.
 - **Re-ejecución ante cambios de contenido:** como el identificador es el nombre del archivo y los estados finales no se reprocesan, no se debe editar una consulta ya finalizada conservando el mismo nombre de archivo; para una consulta nueva debe usarse un identificador nuevo.
+
+- **Errores de contenido no detectables por Python:** en la corrida con la modificación, `consulta_002` respondió «19:00 a 19:00» en lugar de «19:00 a 21:00», con estado, categoría y fuente correctos. Al repetirla tres veces respondió bien, por lo que se atribuye a la variación del modelo. Una mejora posible (no aplicada) es bajar la temperatura de 0.1 a 0 y repetir la comparación.
+- **Redacción:** antes de la modificación el modelo podía empezar con «Sí» o «No» contradiciendo el dato (`consulta_004`) y escribió mal el nombre de un curso («Programating Inicial») en una prueba con `ask.py`.

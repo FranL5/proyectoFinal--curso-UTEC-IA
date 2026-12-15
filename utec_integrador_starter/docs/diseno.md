@@ -93,6 +93,7 @@ El workflow oficial se encuentra en `workflow.json` y se compone de 9 nodos (8 f
 - **Ejemplo genérico fuera del inbox:** para ilustrar consultas multi-parte se usa un ejemplo sintético ajeno a `consulta_001`–`consulta_012`, evitando sobreajustar el prompt al conjunto público de evaluación.
 - **Validación estricta en Python, no ocultamiento en n8n:** el nodo `Validar y normalizar` limpia formato y fija el `id`, pero deja que `processor.py` valide categorías, fuentes permitidas, duplicados y coherencia `answer`/`reason`. Así cualquier desvío del modelo queda visible como `error` técnico en lugar de enmascararse silenciosamente.
 - **Unificación de workflows:** durante el desarrollo coexistieron dos variantes (`Centro Horizonte - Consultas.json` con `responseMode: lastNode` y `workflow.json` con `Respond to Webhook`). Se unificaron en `workflow.json` conservando la respuesta explícita con `Respond to Webhook`, el mensaje de sistema en LangChain y sumando las mejoras de prompt (advertencia de fuentes) y extracción robusta de JSON de la primera versión.
+- **Redacción y categoría (modificación del 14/12):** el prompt indica no empezar la respuesta con «Sí» o «No», porque generaba contradicciones como «Sí, es gratuito» ante «¿tiene costo?», y da una regla para elegir la categoría en consultas con varios temas: `horarios` para días y horas, `calendario` para fechas y la categoría del trámite cuando una parte requiere atención humana. Se mantuvo tras compararla con la línea de base (ver `pruebas.md`, sección 4).
 
 ## Diseño del procesador Python y utilidades
 
@@ -116,3 +117,8 @@ El workflow oficial se encuentra en `workflow.json` y se compone de 9 nodos (8 f
 ## Organización del trabajo
 
 Ver la distribución de tareas, historial de sesiones y acuerdos en la [bitácora](bitacora.md), y las evidencias de verificación en el [registro de pruebas](pruebas.md).
+
+## Mejoras posibles (no implementadas)
+
+- **Caché de la base de conocimiento:** guardar el texto de `knowledge_base.md` en la memoria del workflow (`$getWorkflowStaticData`) para no leerlo en cada consulta. No se implementó porque el archivo es pequeño (3 KB) y lo que más demora es la llamada a Gemini; 
+- **Temperatura 0:** podría reducir errores puntuales como el «19:00 a 19:00» observado en `consulta_002`; habría que repetir la comparación para confirmarlo.

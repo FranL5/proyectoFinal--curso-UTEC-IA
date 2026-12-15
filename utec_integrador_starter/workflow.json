@@ -1,7 +1,5 @@
 {
-  "id": "centro-horizonte-consultas",
   "name": "Centro Horizonte - Consultas",
-  "active": false,
   "nodes": [
     {
       "parameters": {
@@ -10,7 +8,7 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "134ed5f4-a452-4e2c-b59c-dda0125ee134",
+      "id": "37be4a48-b8e8-49fe-a876-e757ef73bb36",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
@@ -24,43 +22,41 @@
       "parameters": {
         "jsCode": "const body = $input.first().json.body ?? {};\nconst id = typeof body.id === 'string' ? body.id.trim() : '';\nconst question = typeof body.question === 'string' ? body.question.trim() : '';\nif (!id || !question) {\n  throw new Error('Solicitud inválida: se requieren \"id\" y \"question\" como cadenas no vacías.');\n}\nreturn [{ json: { id, question } }];"
       },
-      "id": "7f3c8d9e-1a2b-4c5d-8e9f-0a1b2c3d4e5f",
+      "id": "24016158-c3ca-430d-914a-98140227551e",
       "name": "Validar solicitud",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
+        224,
         0
       ]
     },
     {
       "parameters": {
-        "operation": "read",
         "fileSelector": "/files/knowledge/knowledge_base.md",
         "options": {}
       },
-      "id": "b4763122-d358-4803-80ec-ea5472f23dd0",
+      "id": "3ffb5415-4e0a-4602-a64e-d949221f19af",
       "name": "Leer base de conocimiento",
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        440,
+        448,
         0
       ]
     },
     {
       "parameters": {
         "operation": "text",
-        "binaryPropertyName": "data",
         "destinationKey": "knowledge",
         "options": {}
       },
-      "id": "74750eae-b37d-4dd6-9f9a-febfe2f47440",
+      "id": "0ab73694-5c12-47c9-b364-2739a9076675",
       "name": "Extraer texto",
       "type": "n8n-nodes-base.extractFromFile",
       "typeVersion": 1.2,
       "position": [
-        660,
+        672,
         0
       ]
     },
@@ -71,12 +67,12 @@
         "messages": {
           "messageValues": [
             {
-              "message": "Sos el clasificador de consultas del Centro Horizonte. Respondés únicamente con un objeto JSON válido, sin texto adicional, sin comentarios y sin cercas de código.\n\nUsá exclusivamente los hechos presentes en la base de conocimiento entregada. No inventes información ni cites fuentes que no existan.\n\nEl objeto debe tener exactamente estas seis claves:\n- id: el identificador de la consulta recibido.\n- category: una de institucion, cursos, inscripciones, horarios, calendario, certificaciones, fuera_de_alcance.\n- status: resolved o needs_review.\n- answer: texto no vacío si status es resolved; null si status es needs_review.\n- reason: null si status es resolved; explicación no vacía si status es needs_review.\n- sources: lista sin duplicados con identificadores de secciones usados. Fuentes válidas: institucion, cursos, inscripciones, calendario, certificaciones. Atención: \"horarios\" y \"fuera_de_alcance\" son categorías, NO fuentes válidas (los horarios figuran en la sección \"calendario\"). Una respuesta resolved debe citar al menos una fuente; en needs_review citá las secciones que justifican la derivación o [] si la consulta no se relaciona con la base.\n\nPolítica:\n- Usá resolved solo si todas las partes relevantes se responden con hechos explícitos de la base y no requieren una actuación humana indicada en ella.\n- Usá needs_review si falta información, la pregunta es ambigua, alguna parte no puede resolverse, el tema está fuera de alcance o la documentación reserva la gestión a una persona.\n- Una negación explícita sobre un tema institucional dentro del alcance puede resolver la pregunta. En cambio, la ausencia de información publicada no confirma que una actividad futura no vaya a existir.\n- Si la base solo indica que no hay información publicada, que no se publica información o que no hay datos confirmados sobre la existencia, disponibilidad o fechas futuras de una actividad, NO respondas que no existirá ni uses resolved: usá needs_review.\n- Si la consulta tiene varias partes, evaluá cada una por separado. Si al menos una parte requiere revisión por ambigüedad, falta de información, fuera de alcance, actuación humana o disponibilidad futura sin datos confirmados, el status global debe ser needs_review, answer debe ser null y reason debe explicar qué parte lo motiva. No la resuelvas aunque las otras partes sí puedan responderse.\n- En consultas con varios temas, elegí la categoría principal y atendé todas las partes en answer cuando sea resolved.\n- Respondé en español, de forma breve, directa y sustentada en la base.\n\nEjemplo genérico de consulta multi-parte: ante \"¿Cuál es el correo administrativo y habrá talleres presenciales en julio?\", el correo sí está documentado pero no hay información sobre talleres presenciales en julio; por lo tanto el resultado debe ser needs_review con answer en null y reason explicando qué parte falta."
+              "message": "Sos el clasificador de consultas del Centro Horizonte. Respondés únicamente con un objeto JSON válido, sin texto adicional, sin comentarios y sin cercas de código.\n\nUsá exclusivamente los hechos presentes en la base de conocimiento entregada. No inventes información ni cites fuentes que no existan.\n\nEl objeto debe tener exactamente estas seis claves:\n- id: el identificador de la consulta recibido.\n- category: una de institucion, cursos, inscripciones, horarios, calendario, certificaciones, fuera_de_alcance.\n- status: resolved o needs_review.\n- answer: texto no vacío si status es resolved; null si status es needs_review.\n- reason: null si status es resolved; explicación no vacía si status es needs_review.\n- sources: lista sin duplicados con identificadores de secciones usados. Fuentes válidas: institucion, cursos, inscripciones, calendario, certificaciones. Atención: \"horarios\" y \"fuera_de_alcance\" son categorías, NO fuentes válidas (los horarios figuran en la sección \"calendario\"). Una respuesta resolved debe citar al menos una fuente; en needs_review citá las secciones que justifican la derivación o [] si la consulta no se relaciona con la base.\n\nPolítica:\n- Usá resolved solo si todas las partes relevantes se responden con hechos explícitos de la base y no requieren una actuación humana indicada en ella.\n- Usá needs_review si falta información, la pregunta es ambigua, alguna parte no puede resolverse, el tema está fuera de alcance o la documentación reserva la gestión a una persona.\n- Una negación explícita sobre un tema institucional dentro del alcance puede resolver la pregunta. En cambio, la ausencia de información publicada no confirma que una actividad futura no vaya a existir.\n- Si la base solo indica que no hay información publicada, que no se publica información o que no hay datos confirmados sobre la existencia, disponibilidad o fechas futuras de una actividad, NO respondas que no existirá ni uses resolved: usá needs_review.\n- Si la consulta tiene varias partes, evaluá cada una por separado. Si al menos una parte requiere revisión por ambigüedad, falta de información, fuera de alcance, actuación humana o disponibilidad futura sin datos confirmados, el status global debe ser needs_review, answer debe ser null y reason debe explicar qué parte lo motiva. No la resuelvas aunque las otras partes sí puedan responderse.\n- En consultas con varios temas, elegí la categoría principal y atendé todas las partes en answer cuando sea resolved.\n- Respondé en español, de forma breve, directa y sustentada en la base.\n\n- En answer, no empieces con \"Sí\" ni con \"No\": respondé directamente con el dato (por ejemplo, \"Programación Inicial es gratuito.\").\n- Categoría en consultas con varios temas: si se preguntan días u horas de dictado, usá horarios; si se preguntan fechas de inicio o de inscripción, usá calendario; si una parte requiere un trámite o atención humana, usá la categoría de ese trámite (por ejemplo, certificaciones para constancias).\n\n\nEjemplo genérico de consulta multi-parte: ante \"¿Cuál es el correo administrativo y habrá talleres presenciales en julio?\", el correo sí está documentado pero no hay información sobre talleres presenciales en julio; por lo tanto el resultado debe ser needs_review con answer en null y reason explicando qué parte falta."
             }
           ]
         }
       },
-      "id": "fe4f690e-b056-4ca4-8523-053c1ff17705",
+      "id": "da7dbd7d-a9ac-4bdb-816e-7a64b9d646e8",
       "name": "Clasificar y responder",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
@@ -89,21 +85,21 @@
       "parameters": {
         "modelName": "models/gemini-3.5-flash-lite",
         "options": {
-          "temperature": 0.1,
-          "maxOutputTokens": 2048
+          "maxOutputTokens": 2048,
+          "temperature": 0.1
         }
       },
-      "id": "efd17084-1f58-4032-ad65-213fff7999dd",
+      "id": "f30a41e8-1407-4556-9415-caa32d99009e",
       "name": "Google Gemini Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
         880,
-        220
+        224
       ],
       "credentials": {
         "googlePalmApi": {
-          "id": "Om4KdG8kioo8k2zg",
+          "id": "gVu9K544Gd81QCxD",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
@@ -112,7 +108,7 @@
       "parameters": {
         "jsCode": "const { id } = $('Validar solicitud').first().json;\nconst raw = $input.first().json.text;\nlet text = String(raw ?? '').trim();\n\nconst fence = text.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\nif (fence) {\n  text = fence[1].trim();\n}\nif (!text) {\n  throw new Error('Gemini devolvió una respuesta vacía.');\n}\n\nlet parsed;\ntry {\n  parsed = JSON.parse(text);\n} catch (error) {\n  const start = text.indexOf('{');\n  const end = text.lastIndexOf('}');\n  if (start !== -1 && end > start) {\n    try {\n      parsed = JSON.parse(text.slice(start, end + 1));\n    } catch (innerError) {\n      throw new Error('Gemini no devolvió JSON válido: ' + innerError.message);\n    }\n  } else {\n    throw new Error('Gemini no devolvió JSON válido: ' + error.message);\n  }\n}\nif (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {\n  throw new Error('La salida de Gemini no es un objeto JSON.');\n}\n\nconst rawSources = parsed.sources;\nconst sources = Array.isArray(rawSources)\n  ? [...new Set(rawSources)]\n  : (rawSources == null && parsed.status === 'needs_review' ? [] : rawSources);\n\nconst result = {\n  id,\n  category: parsed.category ?? null,\n  status: parsed.status ?? null,\n  answer: parsed.answer ?? null,\n  reason: parsed.reason ?? null,\n  sources,\n};\nreturn [{ json: result }];"
       },
-      "id": "ca014114-887a-4e4b-ba18-3907fd76880c",
+      "id": "ad6fff8b-a70e-4211-8ad5-e86ce69fa6d2",
       "name": "Validar y normalizar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -127,12 +123,12 @@
         "responseBody": "={{ $json }}",
         "options": {}
       },
-      "id": "b1d418bd-e4a8-4b17-be4e-f14fd4cad17d",
+      "id": "66446284-c529-4bb8-9525-84db7e8d0ef0",
       "name": "Respond to Webhook",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1340,
+        1344,
         0
       ]
     },
@@ -143,16 +139,17 @@
         "width": 360,
         "color": 4
       },
-      "id": "46f70220-f6ed-4dba-9dda-c3024eeba322",
+      "id": "8cd26cc6-e551-4214-8c42-36bc77ad3615",
       "name": "Nota de uso",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         0,
-        260
+        272
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Webhook": {
       "main": [
@@ -232,13 +229,16 @@
       ]
     }
   },
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "pinData": {},
-  "versionId": "134396d0-c7f1-453a-a1d8-da232711b848",
+  "versionId": "1995e24b-267a-43b6-bdbc-ed8a8f12da78",
   "meta": {
-    "templateCredsSetupCompleted": false
+    "instanceId": "86e175cbd1c72678f7d0d0809c09c347e1290671c3df153f8468ead1c9253c61"
   },
+  "nodeGroups": [],
+  "id": "eMewT2wgsltTbVRC",
   "tags": []
 }

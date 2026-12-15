@@ -110,3 +110,16 @@
   - `run_evaluation.py` y `tests/test_processor.py`: se creó un script de reproducción sobre copia aislada que ejecuta en secuencia las 12 consultas públicas, la verificación de idempotencia y la incorporación incremental de las 4 consultas propias, emitiendo la tabla Markdown para `docs/pruebas.md`. Se sumó la prueba unitaria correspondiente (**29/29 pruebas `OK`**).
 - **Uso de IA o ayuda externa y cómo se verificó:** se utilizó Antigravity (Gemini) para auditar brechas contra `criterios_evaluacion.md` e implementar `run_evaluation.py` y las mejoras de `workflow.json` y `docs/diseno.md`; se verificó validando el esquema JSON de `workflow.json` y ejecutando `python -m unittest discover -s tests`.
 - **Próximos pasos y responsables:** hacer commit/push, ejecutar `python run_evaluation.py` con Docker + n8n activos para volcar las salidas reales en `docs/pruebas.md`, y registrar la revisión cruzada de Juliana y Luis.
+
+### 2026-12-14 — Corridas reales con n8n + Gemini y modificación del prompt (tareas 4 y 5)
+
+- **Fecha y participantes:** 2026-12-14 — Juliana
+- **Propósito de la sesión:** ejecutar por primera vez el sistema completo con n8n + Gemini, revisar la calidad de las respuestas y evaluar una modificación con evidencia.
+- **Cambios realizados y evidencia asociada:**
+  - Línea de base con `python run_evaluation.py`: 16/16 con el estado esperado, 0 errores de contrato, persistencia verificada (12 omitidas en la re-ejecución; 4 procesadas y 12 omitidas al agregar las consultas propias).
+  - Modificación del prompt (nodo «Clasificar y responder»): no empezar con «Sí»/«No» y regla para elegir la categoría en consultas con varios temas.
+  - Segunda corrida y comparación registradas en `docs/pruebas.md` (secciones 2 a 5). `workflow.json` exportado con la modificación.
+- **Decisiones y motivos:** se usó la versión unificada como línea de base en lugar de la versión anterior de Luis, porque esa incluía la `consulta_009` como ejemplo y su resultado no habría sido una medición válida. Se conservó la modificación porque corrigió la contradicción de `consulta_004` y la categoría de `002`, `007` y `016` sin cambiar estados ni romper el contrato.
+- **Dificultades y cómo se investigaron:** en la corrida con la modificación, `consulta_002` respondió «19:00 a 19:00». Para saber si lo causaba el cambio se repitió la consulta tres veces con `ask.py`: las tres fueron correctas, por lo que se atribuyó a la variación del modelo y se registró como limitación.
+- **Uso de IA o ayuda externa y cómo se verificó:** Claude ayudó a analizar las respuestas y proponer el cambio del prompt. Cada respuesta se contrastó con `knowledge/knowledge_base.md`, y la decisión se tomó con las corridas reales.
+- **Próximos pasos y responsables:** prueba de recuperación con n8n detenido; ensayo de la demo — todo el equipo.
